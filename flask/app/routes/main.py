@@ -1,10 +1,19 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
+from app.models.user import LoginPayload
+from pydantic import ValidationError
 
 main_bp = Blueprint('main_bp', __name__)
 
 @main_bp.route('/login', methods=['POST'])
 def login():
-    return jsonify({"message":"Realizar Login"})
+    try:
+        raw_data = request.get_json()
+        user_data = LoginPayload(**raw_data)
+    except ValidationError as e:
+        return jsonify({"error": e.errors()}), 400
+    except Exception as e:
+        return jsonify({"error": "Erro durante a requisição"}), 500
+    return jsonify({"message":f"Realizar Login: {user_data.model_dump_json()}"})
 
 @main_bp.route('/products', methods=['GET'])
 def get_products():
